@@ -621,6 +621,20 @@
           <label>既往歴・怪我の有無</label>
           <textarea id="cMedicalHistory" placeholder="持病、手術歴、現在治療中の怪我など"></textarea>
         </div>
+        <div class="form-field">
+          <label>スポーツ歴（運動経験）</label>
+          <textarea id="cSportsHistory" placeholder="例：サッカー 10年（中高）、現在はなし など"></textarea>
+        </div>
+        <div class="form-field">
+          <label>ジム・パーソナル経験</label>
+          <select id="cGymExperience">
+            <option value="">選択してください</option>
+            <option value="なし">なし</option>
+            <option value="ジム経験あり">ジム経験あり</option>
+            <option value="パーソナル経験あり">パーソナル経験あり</option>
+          </select>
+          <textarea id="cGymExperienceDetail" placeholder="期間、やめた理由など（任意）" style="margin-top:6px;"></textarea>
+        </div>
       </div>
 
       <div class="counseling-section">
@@ -656,8 +670,8 @@
           <textarea id="cDietNotes" placeholder="普段の食事内容や状況など"></textarea>
         </div>
         <div class="form-field" style="margin-bottom:12px;">
-          <label>なりたい姿・目標</label>
-          <textarea id="cGoal" placeholder="具体的な目標（例：3ヶ月で-5kg、腹筋を割りたい など）"></textarea>
+          <label>なりたい姿・目標・きっかけ</label>
+          <textarea id="cGoal" placeholder="例：結婚式までに5kg減らしたい。健康診断で指摘されたのがきっかけ"></textarea>
         </div>
         <div class="form-field">
           <label>その他要望・備考</label>
@@ -1636,6 +1650,9 @@
         weight: document.getElementById('cWeight').value,
         posture: document.getElementById('cPosture').value.trim(),
         medicalHistory: document.getElementById('cMedicalHistory').value.trim(),
+        sportsHistory: document.getElementById('cSportsHistory').value.trim(),
+        gymExperience: document.getElementById('cGymExperience').value,
+        gymExperienceDetail: document.getElementById('cGymExperienceDetail').value.trim(),
         purposes: purposes,
         frequency: document.getElementById('cFrequency').value.trim(),
         dietWillingness: document.getElementById('cDietWillingness').value,
@@ -1670,6 +1687,9 @@
       document.getElementById('cWeight').value = data.weight || '';
       document.getElementById('cPosture').value = data.posture || '';
       document.getElementById('cMedicalHistory').value = data.medicalHistory || '';
+      document.getElementById('cSportsHistory').value = data.sportsHistory || '';
+      document.getElementById('cGymExperience').value = data.gymExperience || '';
+      document.getElementById('cGymExperienceDetail').value = data.gymExperienceDetail || '';
       document.getElementById('cFrequency').value = data.frequency || '';
       document.getElementById('cDietWillingness').value = data.dietWillingness || '';
       document.getElementById('cDietNotes').value = data.dietNotes || '';
@@ -1684,6 +1704,13 @@
     // =====================================================
     // 📝 カウンセリングシート：表示用HTML生成（PDF共通）
     // =====================================================
+    function gymExperienceText(data) {
+      var g = data.gymExperience || '';
+      var d = data.gymExperienceDetail || '';
+      if (g && d) return g + '（' + d + '）';
+      return g || d;
+    }
+
     function buildCounselingDisplayBody(data) {
       var f = 'font-family:Helvetica,Arial,sans-serif;box-sizing:border-box;';
       var row = function(label, value) {
@@ -1716,7 +1743,9 @@
         row('身長', data.height ? data.height + ' cm' : '') +
         row('体重', data.weight ? data.weight + ' kg' : '') +
         row('姿勢', data.posture) +
-        row('既往歴・怪我', data.medicalHistory)
+        row('既往歴・怪我', data.medicalHistory) +
+        row('スポーツ歴（運動経験）', data.sportsHistory) +
+        row('ジム・パーソナル経験', gymExperienceText(data))
       );
 
       body += section('目標・要望',
@@ -1724,7 +1753,7 @@
         row('希望頻度', data.frequency) +
         row('食事管理', data.dietWillingness) +
         row('食事内容', data.dietNotes) +
-        row('なりたい姿・目標', data.goal) +
+        row('なりたい姿・目標・きっかけ', data.goal) +
         row('その他要望', data.notes)
       );
 
@@ -1766,14 +1795,16 @@
         infoRow('身長', data.height ? data.height + ' cm' : '') +
         infoRow('体重', data.weight ? data.weight + ' kg' : '') +
         infoRow('姿勢', data.posture) +
-        infoRow('既往歴・怪我', data.medicalHistory), false);
+        infoRow('既往歴・怪我', data.medicalHistory) +
+        infoRow('スポーツ歴（運動経験）', data.sportsHistory) +
+        infoRow('ジム・パーソナル経験', gymExperienceText(data)), false);
 
       html += infoCard('目標・要望',
         infoRow('目的', (data.purposes || []).join('、')) +
         infoRow('希望頻度', data.frequency) +
         infoRow('食事管理', data.dietWillingness) +
         infoRow('食事内容', data.dietNotes) +
-        infoRow('なりたい姿・目標', data.goal) +
+        infoRow('なりたい姿・目標・きっかけ', data.goal) +
         infoRow('その他要望', data.notes), true);
 
       html += '<div class="ss-footer">作成日：' + new Date().toLocaleDateString('ja-JP') + '</div>';
@@ -1976,6 +2007,9 @@
       document.getElementById('cWeight').value = '';
       document.getElementById('cPosture').value = '';
       document.getElementById('cMedicalHistory').value = '';
+      document.getElementById('cSportsHistory').value = '';
+      document.getElementById('cGymExperience').value = '';
+      document.getElementById('cGymExperienceDetail').value = '';
       document.getElementById('cFrequency').value = '';
       document.getElementById('cDietWillingness').value = '';
       document.getElementById('cDietNotes').value = '';
